@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diapason · s’accorder avant le service sur ce qui comptera au bilan</title>
+  <meta name="description" content="Diapason aide une entreprise sociale et son financeur à s’accorder, avant le service, sur ce qui tiendra lieu de réussite et pour qui, puis à relire cet accord aux bilans.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/diapason.css">
+</head>
+<body>
+  <a class="skip" href="#scene">Aller au diapason</a>
+  <header class="tete" id="tete"></header>
+  <main id="app" tabindex="-1"></main>
+  <div id="imprime" class="imprime"></div>
+  <p id="annonce" class="sr-only" role="status" aria-live="polite"></p>
+  <dialog id="dialogue" class="dialogue" aria-labelledby="dialogue-titre">
+    <form method="dialog">
+      <h2 id="dialogue-titre"></h2>
+      <div id="dialogue-texte"></div>
+      <div class="dialogue-actions">
+        <button type="submit" value="non" class="btn" id="dialogue-non">Annuler</button>
+        <button type="submit" value="oui" class="btn plein" id="dialogue-oui">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+  <noscript><p>Diapason a besoin de JavaScript. Le dossier de démonstration est lisible dans <code>data/eqlaat.json</code>.</p></noscript>
+  <script src="js/modele.js"></script>
+  <script src="data/eqlaat-data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/figure.js"></script>
+  <script src="js/fiche.js"></script>
+  <script src="js/imprimer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
