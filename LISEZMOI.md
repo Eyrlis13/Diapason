@@ -79,6 +79,8 @@ Rejoue dans Chromium les vérifications de recette du cahier des charges (demand
 
 Le site est fait de fichiers statiques à la racine : il se publie tel quel.
 
+GitHub Pages publie un dépôt public avec un compte gratuit ; un dépôt privé demande un compte payant (Pro, Team ou Enterprise). Dans les deux cas, le site publié est visible de tous : il ne contient que le dossier de démonstration, et une convention importée reste dans le navigateur de qui l’importe.
+
 1. Sur GitHub, ouvrir le dépôt, puis Settings, puis Pages.
 2. Dans « Build and deployment », choisir « Deploy from a branch », la branche `main` et le dossier `/ (root)`, puis enregistrer.
 3. Le site est en ligne après une ou deux minutes, à l’adresse que GitHub affiche sur cette page.
