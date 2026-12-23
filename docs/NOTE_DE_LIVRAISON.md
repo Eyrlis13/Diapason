@@ -17,9 +17,9 @@ Ce qui a quitté l’écran :
 
 Ce qui s’ajoute : des pistes sous « Ce qui le montre », tant que le champ est vide. Un clic en recopie une dans le champ, où on l’ajuste. Elles sont rangées dans le dossier, sous une clé facultative `pistes` que le modèle accepte désormais ; celles du dossier EqLAAT sont présentées dans la note de lecture.
 
-Cinq points de cette révision s’écartent du cahier des charges et demandent ta confirmation :
+Cinq points de cette révision s’écartent du cahier des charges. Le premier est tranché ; les quatre autres demandent ta confirmation :
 
-1. Le titulaire n’est plus écrit sous le libellé. À l’écran, seule la couleur du rond le porte, ce que le cahier des charges écartait pour qu’une personne qui distingue mal les couleurs puisse le lire. Il reste dans la fiche, l’infobulle et le nom lu du point. Une forme de rond propre à chaque titulaire rendrait l’information sans texte, si l’écart gêne.
+1. Le titulaire n’est plus écrit sous le libellé. À l’écran, seule la couleur du rond le porte, ce que le cahier des charges écartait pour qu’une personne qui distingue mal les couleurs puisse le lire. Il reste dans la fiche, l’infobulle et le nom lu du point. Tranché le 23 décembre 2026 : la couleur seule est gardée, sans forme de rond propre à chaque titulaire.
 2. La section ne s’affiche plus sous chaque point issu du texte ; on la trouve dans la fiche et l’infobulle. La recette la cherche désormais dans l’infobulle et le nom lu du point.
 3. Un point incomplet n’affiche plus le nombre de champs écrits.
 4. Les légendes des branches, que le cahier des charges donnait mot pour mot, sont retirées.
