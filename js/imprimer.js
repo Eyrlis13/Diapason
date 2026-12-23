@@ -15,7 +15,7 @@
     return [h("dt", { text: T.champs[cle].libelle }),
       h("dd", null,
         h("span", { class: M.champEcrit(c) ? null : "doc-vide", text: M.champEcrit(c) ? c.valeur : "non écrit" }),
-        h("span", { class: "doc-etat", text: " · " + T.etats[D.etatAffiche(c)] }),
+        c.etat !== "absent" ? h("span", { class: "doc-etat", text: " · " + T.etats[c.etat] }) : null,
         source(d, c))];
   }
   function entete(d, titre, mention) {
@@ -62,7 +62,7 @@
       h("section", { class: "doc-bloc" },
         h("h2", { text: "Les points restés hors accord (" + hors.length + ")" }),
         hors.length ? h("ul", { class: "doc-hors" }, hors.map(function (p) {
-          return h("li", { text: (p.champs.critere.valeur || "Point à nommer") + " · porté par " + D.porteur(d, p) + " · " + M.nbEcrits(p) + " champs écrits sur 4" });
+          return h("li", { text: (p.champs.critere.valeur || "Point à nommer") + " · porté par " + D.porteur(d, p) });
         })) : h("p", { text: "Aucun." })),
       h("section", { class: "doc-signatures" },
         ["entreprise", "financeur"].map(function (k) {

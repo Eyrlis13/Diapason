@@ -38,10 +38,11 @@
   function verifier(d) {
     var e = [];
     function err(ou, m) { e.push(ou + " : " + m); }
-    function cles(o, attendues, ou) {
+    function cles(o, attendues, ou, facultatives) {
       if (!estObjet(o)) { err(ou, "objet attendu"); return false; }
+      var permises = attendues.concat(facultatives || []);
       attendues.forEach(function (k) { if (!(k in o)) err(ou, "clé « " + k + " » manquante"); });
-      Object.keys(o).forEach(function (k) { if (attendues.indexOf(k) < 0) err(ou, "clé « " + k + " » inconnue"); });
+      Object.keys(o).forEach(function (k) { if (permises.indexOf(k) < 0) err(ou, "clé « " + k + " » inconnue"); });
       return true;
     }
 
@@ -116,7 +117,7 @@
     if (!Array.isArray(d.points)) err("points", "liste attendue");
     else d.points.forEach(function (p, i) {
       var ou = "points[" + i + "]" + (p && p.id ? " (" + p.id + ")" : "");
-      if (!cles(p, ["id", "origine", "branche", "exemple", "champs", "accord", "bilans"], ou)) return;
+      if (!cles(p, ["id", "origine", "branche", "exemple", "champs", "accord", "bilans"], ou, ["pistes"])) return;
       if (!estRempli(p.id)) err(ou + ".id", "identifiant attendu");
       else if (idsPoints.indexOf(p.id) >= 0) err(ou + ".id", "« " + p.id + " » figure deux fois");
       idsPoints.push(p.id);
@@ -128,6 +129,11 @@
           if (p.champs[c] !== undefined) champ(p.champs[c], ou + ".champs." + c, p.origine === "seance", c === "titulaire" ? titulaires : null);
         });
       }
+      /* pistes : propositions affichées sous un champ vide, que les parties peuvent reprendre ; elles ne viennent pas du texte */
+      if (p.pistes !== undefined && cles(p.pistes, [], ou + ".pistes", CHAMPS_POINT)) Object.keys(p.pistes).forEach(function (c) {
+        var l = p.pistes[c];
+        if (!Array.isArray(l) || !l.length || l.length > 6 || !l.every(estRempli)) err(ou + ".pistes." + c, "liste de une à six propositions écrites attendue");
+      });
       if (estObjet(p.champs) && CHAMPS_POINT.every(function (c) { return estObjet(p.champs[c]); })) accord(p.accord, ou + ".accord", estComplet(p));
       if (cles(p.bilans, BILANS, ou + ".bilans")) BILANS.forEach(function (b) {
         var x = p.bilans[b], o = ou + ".bilans." + b;

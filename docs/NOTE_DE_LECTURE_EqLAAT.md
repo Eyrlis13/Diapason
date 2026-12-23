@@ -53,6 +53,23 @@ Branche gauche, ce que l’entreprise propose :
 - p7, issu du texte : le critère est à l’état `laisse` (§ 3.2), sur la phrase « Ces actions sont mises en œuvre par l’EqLAAT en fonction des besoins identifiés sur son territoire et des publics concernés, en lien avec l’agence régionale de santé dont relève son territoire d’intervention. » Les trois autres champs sont `absent`. Le point s’affiche « à nommer » jusqu’à ce que les parties écrivent ce que les actions visent.
 - e1 et e2, les deux exemples demandés par le cahier des charges (`exemple: true`, origine `seance`) : « La personne a repris son activité », pour la personne accompagnée, et « L’aidant n’a plus à faire le geste », pour le proche aidant. Seuls leur critère et leur titulaire sont remplis.
 
+## Pistes pour « Ce qui le montre »
+
+Les pistes ne viennent pas du texte. Le décret renvoie les indicateurs à la CNSA sans les donner ; celles-ci sont des propositions de ma main, rangées dans le dossier sous `pistes.indicateur` et affichées sous le champ tant qu’il est vide. Un clic en recopie une dans le champ, où les parties l’ajustent. Elles demandent la même relecture que les points, et les indicateurs de la CNSA, une fois trouvés, devraient les remplacer [réf. à trouver].
+
+| Point | Pistes |
+| --- | --- |
+| p1 | Nombre d’actions réalisées dans l’année, par nature : information, sensibilisation, formation ; nombre de participants, selon le public : personnes, proches aidants, professionnels ; nombre de professionnels du territoire formés dans l’année |
+| p2 | Nombre d’accompagnements individuels terminés dans l’année ; répartition des personnes accompagnées entre personnes âgées et personnes handicapées ; origine des demandes : la personne, un proche aidant, un professionnel |
+| p3 | Délai médian entre la demande et la visite sur le lieu de vie, en jours ; délai médian entre la demande et la remise des préconisations écrites ; nombre de demandes en attente en fin d’année |
+| p4 | Nombre de préconisations écrites, par type : aide technique, adaptation du logement ; part des aides techniques préconisées après un essai en situation réelle ; part des préconisations dont le financement a été obtenu |
+| p5 | Part des aides techniques acquises encore utilisées lors du suivi ; usage déclaré par la personne ou son aidant, recueilli au suivi ; nombre de suivis d’utilisation réalisés après la prise en main |
+| p6 | Satisfaction exprimée dans un questionnaire remis en fin d’accompagnement ; taux de réponse à ce questionnaire ; nombre de réclamations reçues dans l’année |
+| e1 | Reprise de l’activité, déclarée par la personne lors du suivi ; constat de l’ergothérapeute à la visite de suivi |
+| e2 | Geste encore fait ou non par l’aidant, déclaré lors du suivi ; temps d’aide quotidien déclaré par l’aidant, avant puis après |
+
+Plusieurs pistes s’appuient sur ce que le § 3.3 décrit de l’accompagnement : la saisine par la personne, ses proches aidants ou un professionnel (origine des demandes), la visite sur le lieu de vie (premier délai de p3), la formalisation écrite des préconisations (p3, p4), les essais en situation réelle (p4), le suivi de l’utilisation (p5). Le § 3.3 n’en fait pas des données à transmettre ; c’est moi qui les propose comme telles. p7 n’a pas de pistes : son critère reste à nommer.
+
 ## La fiche du pied
 
 - Le bilan sera validé si… : `absent`, avec la phrase du § 5 : « Au regard de ces indicateurs, l’ARS apprécie l’adéquation de l’activité des équipes aux besoins identifiés sur son territoire et aux priorités qu’elle a définies en matière d’accompagnement des personnes âgées et des personnes handicapées. » Le texte dit qui apprécie et au regard de quoi, sans dire à quelle condition l’activité est jugée adéquate ; les priorités de l’ARS n’y sont pas définies.

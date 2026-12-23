@@ -66,6 +66,13 @@
           "source": null
         }
       },
+      "pistes": {
+        "indicateur": [
+          "Nombre d’actions réalisées dans l’année, par nature : information, sensibilisation, formation",
+          "Nombre de participants, selon le public : personnes, proches aidants, professionnels",
+          "Nombre de professionnels du territoire formés dans l’année"
+        ]
+      },
       "accord": {
         "entreprise": false,
         "financeur": false,
@@ -120,6 +127,13 @@
           "etat": "absent",
           "source": null
         }
+      },
+      "pistes": {
+        "indicateur": [
+          "Nombre d’accompagnements individuels terminés dans l’année",
+          "Répartition des personnes accompagnées entre personnes âgées et personnes handicapées",
+          "Origine des demandes : la personne, un proche aidant, un professionnel"
+        ]
       },
       "accord": {
         "entreprise": false,
@@ -176,6 +190,13 @@
           "source": null
         }
       },
+      "pistes": {
+        "indicateur": [
+          "Délai médian entre la demande et la visite sur le lieu de vie, en jours",
+          "Délai médian entre la demande et la remise des préconisations écrites",
+          "Nombre de demandes en attente en fin d’année"
+        ]
+      },
       "accord": {
         "entreprise": false,
         "financeur": false,
@@ -230,6 +251,13 @@
           "etat": "absent",
           "source": null
         }
+      },
+      "pistes": {
+        "indicateur": [
+          "Nombre de préconisations écrites, par type : aide technique, adaptation du logement",
+          "Part des aides techniques préconisées après un essai en situation réelle",
+          "Part des préconisations dont le financement a été obtenu"
+        ]
       },
       "accord": {
         "entreprise": false,
@@ -286,6 +314,13 @@
           "source": null
         }
       },
+      "pistes": {
+        "indicateur": [
+          "Part des aides techniques acquises encore utilisées lors du suivi",
+          "Usage déclaré par la personne ou son aidant, recueilli au suivi",
+          "Nombre de suivis d’utilisation réalisés après la prise en main"
+        ]
+      },
       "accord": {
         "entreprise": false,
         "financeur": false,
@@ -336,6 +371,13 @@
           "etat": "absent",
           "source": null
         }
+      },
+      "pistes": {
+        "indicateur": [
+          "Satisfaction exprimée dans un questionnaire remis en fin d’accompagnement",
+          "Taux de réponse à ce questionnaire",
+          "Nombre de réclamations reçues dans l’année"
+        ]
       },
       "accord": {
         "entreprise": false,
@@ -427,6 +469,12 @@
           "source": null
         }
       },
+      "pistes": {
+        "indicateur": [
+          "Reprise de l’activité, déclarée par la personne lors du suivi",
+          "Constat de l’ergothérapeute à la visite de suivi"
+        ]
+      },
       "accord": {
         "entreprise": false,
         "financeur": false,
@@ -469,6 +517,12 @@
           "etat": "absent",
           "source": null
         }
+      },
+      "pistes": {
+        "indicateur": [
+          "Geste encore fait ou non par l’aidant, déclaré lors du suivi",
+          "Temps d’aide quotidien déclaré par l’aidant, avant puis après"
+        ]
       },
       "accord": {
         "entreprise": false,

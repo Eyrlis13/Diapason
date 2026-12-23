@@ -47,12 +47,8 @@
       ecrit: "Écrit dans le texte",
       renvoye: "Renvoyé à un autre texte",
       laisse: "Laissé à l’entreprise",
-      a_ecrire: "À écrire",
-      seance: "Écrit en séance",
     },
     phraseAccord: "Si ce niveau est atteint, ce point est réussi pour nous deux.",
-    legendeGauche: "Ce qui reste dans cette branche sera fait sans être reconnu.",
-    legendeDroite: "Ce qui reste dans cette branche sera jugé sans avoir été convenu.",
     atteint: { oui: "oui", en_partie: "en partie", non: "non" },
     valide: { oui: "oui", non: "non", en_attente: "en attente" },
     bilans: { mi_parcours: "Bilan de mi-parcours", fin: "Bilan de fin" },
@@ -114,11 +110,6 @@
     if (p.origine !== "texte") return null;
     var c = M.CHAMPS_POINT.map(function (k) { return p.champs[k]; }).filter(function (x) { return x.source; });
     return c.length ? (p.champs.critere.source || c[0].source) : null;
-  };
-  /* Affichage de l’état d’un champ : un champ « absent » se lit « À écrire » vide, « Écrit en séance » rempli. */
-  D.etatAffiche = function (champ) {
-    if (champ.etat === "absent") return M.champEcrit(champ) ? "seance" : "a_ecrire";
-    return champ.etat;
   };
   D.porteur = function (dossier, p) { return p.branche === "gauche" ? dossier.parties.entreprise : dossier.parties.financeur; };
 

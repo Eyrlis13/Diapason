@@ -47,7 +47,13 @@ L’application ne lit pas les textes. Un agent de code (Codex ou Claude Code) l
 "lecture": { "validee": true, "par": "Prénom Nom", "date": "2027-01-15" }
 ```
 
-puis, pour le dossier de démonstration, régénérer sa copie chargeable :
+Un point peut aussi porter des pistes, des propositions affichées sous un champ tant qu’il est vide, qu’un clic recopie dans le champ. Elles ne viennent pas du texte et se relisent avec lui :
+
+```json
+"pistes": { "indicateur": ["Nombre d’accompagnements individuels terminés dans l’année"] }
+```
+
+Pour le dossier de démonstration, régénérer ensuite sa copie chargeable :
 
 ```bash
 node tools/build-data.js

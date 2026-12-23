@@ -10,53 +10,64 @@
 
   function blocSource(ctx, champ) {
     if (!champ.source) return null;
-    var t = D.texte(ctx.dossier, champ.source.texte);
-    var intro = { ecrit: "Le texte", renvoye: "Le texte renvoie", laisse: "Le texte demande", absent: "Le texte en dit" }[champ.etat];
+    var t = D.texte(ctx.dossier, champ.source.texte), plusieurs = ctx.dossier.textes.length > 1;
+    /* l’étiquette d’état dit déjà d’où vient le champ ; seul un champ à écrire dont le texte parle a besoin d’une amorce */
     return h("figure", { class: "source" },
-      h("figcaption", { class: "source-intro", text: intro + NB + ":" }),
+      champ.etat === "absent" ? h("figcaption", { class: "source-intro", text: "Le texte en dit" + NB + ":" }) : null,
       h("blockquote", null, h("p", { text: D.guillemets(champ.source.phrase) })),
-      h("p", { class: "source-ref" }, (t ? t.titre : champ.source.texte) + ", " + D.section(champ.source.section)));
+      h("p", { class: "source-ref" }, (plusieurs ? (t ? t.titre : champ.source.texte) + ", " : "") + D.section(champ.source.section)));
   }
 
-  /* Un champ : libellé, état, saisie ou valeur, aide, phrase source. maj() est appelée après chaque saisie. */
+  /* Un champ : libellé, étiquette d’état quand le texte fixe quelque chose, saisie ou valeur, pistes, phrase source.
+     L’aide du champ s’affiche dans la zone de saisie tant qu’elle est vide. */
   function blocChamp(ctx, porteur, cle, modifiable, apresSaisie) {
     var c = porteur.champs[cle], def = T.champs[cle], id = "f-" + cle;
     var libre = modifiable && c.etat !== "ecrit";
-    var badge = h("span", { class: "etat" });
-    var plus = h("span", { class: "etat-plus" });
-    function majEtat() {
-      var e = D.etatAffiche(c);
-      badge.className = "etat etat-" + e;
-      badge.textContent = T.etats[e];
-      plus.textContent = (c.etat === "renvoye" || c.etat === "laisse") && M.champEcrit(c) ? "rempli en séance" : "";
-    }
-    majEtat();
-    var ctrl;
+    var badge = c.etat !== "absent" ? h("span", { class: "etat etat-" + c.etat, text: T.etats[c.etat] }) : null;
+    var ctrl, pistes = null;
     if (libre && cle === "titulaire") {
-      ctrl = h("select", { id: id, "aria-describedby": id + "-aide" },
+      ctrl = h("select", { id: id },
         h("option", { value: "", text: "Choisir…" }),
         ctx.dossier.titulaires.map(function (t) { return h("option", { value: t, selected: c.valeur === t, text: t }); }));
-      ctrl.addEventListener("change", function () { apresSaisie(function () { c.valeur = ctrl.value; }); majEtat(); });
+      ctrl.addEventListener("change", function () { apresSaisie(function () { c.valeur = ctrl.value; }); });
     } else if (libre) {
-      ctrl = h("textarea", { id: id, rows: cle === "critere" ? 2 : 3, "aria-describedby": id + "-aide" });
+      ctrl = h("textarea", { id: id, rows: cle === "critere" ? 2 : 3, placeholder: def.aide });
       ctrl.value = c.valeur;
-      ctrl.addEventListener("input", function () { grandir(ctrl); apresSaisie(function () { c.valeur = ctrl.value; }); majEtat(); });
+      var liste = porteur.pistes && porteur.pistes[cle];
+      if (liste) pistes = blocPistes(liste, function (texte) {
+        ctrl.value = texte;
+        grandir(ctrl);
+        apresSaisie(function () { c.valeur = texte; });
+        majPistes();
+        ctrl.focus();
+        ctrl.setSelectionRange(texte.length, texte.length);
+      }, id);
+      var majPistes = function () { if (pistes) pistes.hidden = M.champEcrit(c); };
+      majPistes();
+      ctrl.addEventListener("input", function () { grandir(ctrl); apresSaisie(function () { c.valeur = ctrl.value; }); majPistes(); });
       requestAnimationFrame(function () { grandir(ctrl); });
     } else {
       ctrl = h("p", { class: "valeur" + (M.champEcrit(c) ? "" : " vide"), "aria-labelledby": id + "-lib", text: M.champEcrit(c) ? c.valeur : "non écrit" });
     }
     var tete = h("div", { class: "champ-tete" },
       libre ? h("label", { for: id, class: "champ-lib", id: id + "-lib", text: def.libelle }) : h("h3", { class: "champ-lib", id: id + "-lib", text: def.libelle }),
-      badge, plus);
-    return h("div", { class: "champ champ-" + cle, "data-champ": cle }, tete, ctrl,
-      libre ? h("p", { class: "aide", id: id + "-aide", text: def.aide }) : null,
-      blocSource(ctx, c));
+      badge);
+    return h("div", { class: "champ champ-" + cle, "data-champ": cle }, tete, ctrl, pistes, blocSource(ctx, c));
+  }
+
+  /* Des propositions pour un champ vide : un clic en recopie une dans la zone de saisie, où on l’ajuste. */
+  function blocPistes(liste, choisir, id) {
+    return h("div", { class: "pistes", role: "group", "aria-labelledby": id + "-pistes" },
+      h("p", { class: "pistes-titre", id: id + "-pistes", text: "Pistes" }),
+      h("ul", null, liste.map(function (texte) {
+        return h("li", null, h("button", { type: "button", class: "piste", onclick: function () { choisir(texte); } }, texte));
+      })));
   }
 
   /* Les deux cases de validation, communes aux points et au pied. */
   function blocCases(ctx, porteur, complet, nbChamps, prefixe) {
     var d = ctx.dossier;
-    var aide = h("p", { class: "aide", id: prefixe + "-cases-aide" });
+    var aide = h("p", { class: "sr-only", id: prefixe + "-cases-aide" });
     var cases = ["entreprise", "financeur"].map(function (partie) {
       var cb = h("input", { type: "checkbox", id: prefixe + "-accord-" + partie, "aria-describedby": prefixe + "-cases-aide" });
       cb.checked = porteur.accord[partie];
@@ -66,11 +77,9 @@
     function maj() {
       var ok = complet();
       cases.forEach(function (x) { x.cb.disabled = !ok; x.cb.checked = ok && porteur.accord[x.partie]; });
-      var n = nbEcrit();
       aide.textContent = ok ? (prefixe === "pied" ? "La fiche est validée quand les deux cases sont cochées." : "Le point descend dans l’accord quand les deux cases sont cochées.")
-        : "Les cases s’activent quand les " + (nbChamps === 4 ? "quatre" : "deux") + " champs sont écrits" + NB + ": " + n + " sur " + nbChamps + ".";
+        : "Les cases s’activent quand les " + (nbChamps === 4 ? "quatre" : "deux") + " champs sont écrits.";
     }
-    function nbEcrit() { return (prefixe === "pied" ? M.CHAMPS_PIED : M.CHAMPS_POINT).filter(function (k) { return M.champEcrit(porteur.champs[k]); }).length; }
     maj();
     return { el: h("div", { class: "cases" }, cases.map(function (x) { return x.el; }), aide), maj: maj };
   }
@@ -102,11 +111,8 @@
     var d = ctx.dossier, vue = ctx.vue;
     var manche = D.dansManche(p), arrete = D.arrete(d);
     var modifiable = vue === "avant" && !manche && !arrete;
-    var src = D.sourcePoint(p);
-    var surtitre = "Point porté par " + D.porteur(d, p) + " · " + (p.origine === "texte" ? "lu dans le texte" + (src ? ", " + D.section(src.section) : "") : "ajouté en séance") + (p.exemple ? " · exemple" : "");
-    var position = vue !== "avant" ? (manche ? "Dans l’accord depuis le " + D.dateFr(p.accord.date) : "Hors accord : ce point n’est pas relu au bilan")
-      : manche ? "Dans l’accord depuis le " + D.dateFr(p.accord.date)
-      : "Dans la branche " + p.branche + (arrete ? ", hors accord" : "");
+    var surtitre = D.cap(D.porteur(d, p)) + (p.branche === "gauche" ? " propose" : " demande");
+    var position = vue !== "avant" && !manche ? "Hors accord : ce point n’est pas relu au bilan" : null;
     var crit = p.champs.critere.valeur.trim();
     var t = tete(ctx, surtitre, { texte: crit || "Point à nommer", vide: !crit }, position);
     var h2 = t.querySelector("h2");
@@ -150,8 +156,7 @@
       requestAnimationFrame(function () { grandir(ta); });
       corps.push(h("section", { class: "bilan", "aria-labelledby": "bilan-titre" },
         h("h3", { id: "bilan-titre", text: T.bilans[vue] }),
-        h("div", { class: "champ" }, h("div", { class: "champ-tete" }, h("label", { for: "b-observe", class: "champ-lib", text: "Ce qui a été observé" })), ta,
-          h("p", { class: "aide", text: "En face du niveau convenu" + NB + ": " + (p.champs.standard.valeur || "non écrit") })),
+        h("div", { class: "champ" }, h("div", { class: "champ-tete" }, h("label", { for: "b-observe", class: "champ-lib", text: "Ce qui a été observé" })), ta),
         choixRadio("atteint", M.ATTEINT, T.atteint, b.atteint, "Niveau atteint", function (v) { ctx.modifier(function () { b.atteint = v; }); })));
     }
     return corps;
@@ -162,8 +167,7 @@
     var d = ctx.dossier, vue = ctx.vue, pied = d.pied;
     var ok = D.piedValide(d), arrete = D.arrete(d);
     var modifiable = vue === "avant" && !ok && !arrete;
-    var position = ok ? "Fiche validée le " + D.dateFr(pied.accord.date) : "Fiche à valider";
-    var t = tete(ctx, "La suite de l’accord, une fois pour tous les points", { texte: "La suite" }, position);
+    var t = tete(ctx, "Pour tout l’accord", { texte: "La suite" }, ok ? "Fiche validée le " + D.dateFr(pied.accord.date) : null);
     var cases = null;
     function apresSaisie(changer) {
       ctx.modifier(function () {
@@ -197,27 +201,19 @@
     return corps;
   }
 
-  /* ---------- sans point ouvert : le dossier ---------- */
+  /* ---------- sans point ouvert : le texte lu ---------- */
   function presentation(ctx) {
-    var d = ctx.dossier;
-    var aide = ctx.vue === "avant"
-      ? (D.arrete(d) ? "L’accord est arrêté depuis le " + D.dateFr(d.accord_arrete) + ". Les bilans s’ouvrent par le sélecteur du haut." :
-        "Ouvrez un point pour voir sa fiche. Quand ses quatre champs sont écrits et que les deux parties le valident, il descend dans l’accord.")
-      : "Pour chaque point de l’accord, inscrivez ce qui a été observé en face du niveau convenu, puis, au pied, si le bilan est validé et ce qui s’ensuit.";
+    var d = ctx.dossier, un = d.textes.length === 1;
+    function texte(t, titre) {
+      return [titre, h("p", { class: "texte-ref", text: t.reference }),
+        t.url ? h("p", null, h("a", { href: t.url, target: "_blank", rel: "noopener noreferrer", text: "Ouvrir le texte" })) : null];
+    }
     return [
       h("div", { class: "fiche-tete" },
-        h("p", { class: "surtitre", text: "Le dossier" }),
-        h("h2", { id: "fiche-titre", tabindex: "-1", text: d.titre })),
-      h("p", { class: "consigne", text: aide }),
-      h("dl", { class: "infos" },
-        h("dt", { text: "Les parties" }), h("dd", { text: D.cap(d.parties.entreprise) + " et " + d.parties.financeur }),
-        h("dt", { text: d.textes.length > 1 ? "Les textes lus" : "Le texte lu" }),
-        h("dd", null, h("ul", { class: "textes" }, d.textes.map(function (t) {
-          return h("li", null, h("span", { class: "texte-titre", text: t.titre }), h("span", { class: "texte-ref", text: t.reference }),
-            t.url ? h("a", { href: t.url, target: "_blank", rel: "noopener noreferrer", text: "Ouvrir le texte" }) : null);
-        }))),
-        h("dt", { text: "La lecture" }),
-        h("dd", { text: d.lecture.validee ? "Validée par " + d.lecture.par + " le " + D.dateFr(d.lecture.date) : "À valider : les points et les phrases tirés du texte n’ont pas encore été relus." })),
+        h("p", { class: "surtitre", text: un ? "Le texte lu" : "Les textes lus" }),
+        h("h2", { id: "fiche-titre", tabindex: "-1", text: un ? d.textes[0].titre : d.titre })),
+      un ? h("div", { class: "textes" }, texte(d.textes[0], null))
+        : h("ul", { class: "textes" }, d.textes.map(function (t) { return h("li", null, texte(t, h("span", { class: "texte-titre", text: t.titre }))); })),
       D.stockageOk ? null : h("p", { class: "alerte", text: "Ce navigateur n’enregistre pas le dossier. Exportez-le avant de fermer la page." }),
     ];
   }

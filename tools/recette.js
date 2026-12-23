@@ -76,7 +76,8 @@ function serveur() {
   const droiteAttendue = DOSSIER.points.filter((x) => x.branche === "droite").map((x) => x.id);
   const gaucheAttendue = DOSSIER.points.filter((x) => x.branche === "gauche").map((x) => x.id);
   const dr = await ids(p, "droite"), ga = await ids(p, "gauche"), ma = await ids(p, "manche");
-  const sections = await p.$$eval(".zone.droite .pt-sous", (els) => els.map((e) => e.textContent));
+  /* la section n’est plus écrite sous le libellé : elle figure dans l’infobulle et le nom lu du point, puis dans sa fiche */
+  const sections = await p.$$eval(".zone.droite .pt", (els) => els.map((e) => e.title + " | " + e.textContent));
   const exemples = DOSSIER.points.filter((x) => x.exemple).map((x) => x.id);
   const laisses = DOSSIER.points.filter((x) => x.branche === "gauche" && x.origine === "texte").map((x) => x.id);
   ok("À l’ouverture, les points issus du texte sont sur la branche droite, chacun avec sa section ; les exemples et le point laissé à l’entreprise sont à gauche ; le manche est vide",
@@ -88,17 +89,30 @@ function serveur() {
   /* 2. Fiche d’un point issu du texte */
   const pt = DOSSIER.points.find((x) => x.origine === "texte" && x.branche === "droite");
   await p.click('#scene [data-id="' + pt.id + '"]');
-  const etats = await p.$$eval("#fiche .champ .etat", (els) => els.map((e) => e.textContent));
+  const etats = await p.$$eval("#fiche .champ", (els) => els.map((e) => { const b = e.querySelector(".etat"); return b ? b.textContent : "-"; }));
+  const libellesEtats = { ecrit: "Écrit dans le texte", renvoye: "Renvoyé à un autre texte", laisse: "Laissé à l’entreprise", absent: "-" };
+  const etatsAttendus = ["critere", "titulaire", "indicateur", "standard"].map((k) => libellesEtats[pt.champs[k].etat]);
   const phrasesAffichees = await p.$$eval("#fiche .source blockquote", (els) => els.map((e) => e.textContent.replace(/[«»\u00a0]/g, "").trim()));
   const phrasesAttendues = ["critere", "titulaire", "indicateur", "standard"].map((k) => pt.champs[k].source).filter(Boolean).map((s) => s.phrase.trim());
-  ok("La fiche d’un point issu du texte montre l’état de chaque champ et la phrase source quand il y en a une",
-    etats.length === 4 && JSON.stringify(phrasesAffichees) === JSON.stringify(phrasesAttendues),
+  ok("La fiche d’un point issu du texte marque les champs que le texte fixe et montre la phrase source quand il y en a une",
+    JSON.stringify(etats) === JSON.stringify(etatsAttendus) && JSON.stringify(phrasesAffichees) === JSON.stringify(phrasesAttendues),
     etats.join(" / "));
   if (CAPTURES) await p.screenshot({ path: path.join(CAPTURES, "02-fiche.png"), fullPage: true });
 
   /* 3. Cases inactives */
   const inactives = await p.$eval("#p-accord-entreprise", (e) => e.disabled) && await p.$eval("#p-accord-financeur", (e) => e.disabled);
   ok("Les cases de validation restent inactives tant qu’un des quatre champs est vide", inactives);
+
+  /* pistes de « Ce qui le montre » */
+  const pistes = (pt.pistes && pt.pistes.indicateur) || [];
+  const affichees = await p.$$eval("#fiche .champ-indicateur .piste", (els) => els.map((e) => e.textContent));
+  if (affichees.length) await p.click("#fiche .champ-indicateur .piste >> nth=1");
+  const recopiee = affichees.length ? await p.inputValue("#f-indicateur") : "";
+  const masquees = affichees.length ? await p.$eval("#fiche .champ-indicateur .pistes", (e) => e.hidden) : false;
+  const enregistree = (await stocke(p)).points.find((x) => x.id === pt.id).champs.indicateur.valeur;
+  ok("Sous « Ce qui le montre » encore vide, les pistes du dossier se recopient d’un clic dans le champ, puis s’effacent",
+    pistes.length > 1 && JSON.stringify(affichees) === JSON.stringify(pistes) && recopiee === pistes[1] && enregistree === pistes[1] && masquees,
+    affichees.length + " pistes ; recopiée : " + recopiee);
 
   /* 4. Descente dans le manche */
   const compteurAvant = await texte(p, ".compteur .chiffre");
